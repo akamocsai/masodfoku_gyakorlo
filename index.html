@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Másodfokú függvények - Oktatóprogram</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script>
+        MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            startup: { typeset: false }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-main: #f4f6f9;
+            --primary-dark: #1e3a8a;
+            --btn-check: #10b981;
+            --btn-help: #f59e0b;
+            --btn-new: #3b82f6;
+            --btn-danger: #ef4444;
+            --tab-inactive-bg: #e2e8f0;
+            --tab-inactive-text: #475569;
+            --color-vertex: #9333ea;
+            --color-control: #ea580c;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        body { font-family: 'Lato', sans-serif; background-color: #f4f6f9; color: #1e293b; display: flex; justify-content: center; padding: 40px 20px; min-height: 100vh; overflow-x: hidden; }
+        .app-container { width: 100%; max-width: 1200px; background: #ffffff; border-radius: 16px; box-shadow: 0 15px 35px rgba(30, 58, 138, 0.1); display: flex; flex-direction: column; }
+        
+        header { text-align: center; padding: 30px 20px 20px; }
+        header h1 { font-family: 'Poppins', sans-serif; color: var(--primary-dark); font-size: 2.5rem; margin-bottom: 10px; }
+        .score-badge { display: inline-block; background-color: var(--primary-dark); color: white; padding: 8px 20px; border-radius: 20px; font-weight: 700; font-size: 1.1rem; }
+        
+        .tabs { display: flex; background: var(--tab-inactive-bg); padding: 0 20px; gap: 5px; border-bottom: 2px solid var(--primary-dark); flex-wrap: wrap; }
+        .tab { padding: 15px 25px; background: transparent; border: none; border-radius: 10px 10px 0 0; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 1rem; color: var(--tab-inactive-text); cursor: pointer; transition: all 0.3s ease; }
+        .tab:hover { background: rgba(255,255,255,0.5); }
+        .tab.active { background: #ffffff; color: var(--primary-dark); }
+        
+        .module-content { display: none; padding: 30px; }
+        .module-content.active { display: flex; gap: 40px; }
+        .left-panel { flex: 0 0 45%; display: flex; flex-direction: column; justify-content: space-between; }
+        .right-panel { flex: 0 0 55%; display: flex; justify-content: center; align-items: center; position: relative; }
+
+        .level-selector { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; }
+        .level-btn { background: var(--tab-inactive-bg); border: none; padding: 10px 5px; border-radius: 8px; font-weight: bold; font-family: 'Poppins', sans-serif; cursor: pointer; color: var(--tab-inactive-text); font-size: 1.2rem; text-align: center; }
+        .level-btn small { display: block; font-size: 0.75rem; font-weight: normal; margin-top: 4px; }
+        .level-btn.active { background: var(--primary-dark); color: white; }
+
+        .task-card { background: #f4f6f9; border-left: 6px solid var(--btn-new); padding: 25px; border-radius: 0 12px 12px 0; margin-bottom: 20px; }
+        .task-card h3 { font-size: 0.95rem; text-transform: uppercase; color: #64748b; margin-bottom: 10px; letter-spacing: 1px; }
+        .equation { font-size: 1.8rem; text-align: center; color: var(--primary-dark); min-height: 60px; display: flex; align-items: center; justify-content: center;}
+        
+        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        button.action-btn { padding: 15px; border: none; border-radius: 10px; font-size: 1.1rem; font-weight: bold; font-family: 'Poppins', sans-serif; cursor: pointer; transition: transform 0.1s; }
+        button.action-btn:active { transform: scale(0.98); }
+        button.action-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-check { grid-column: span 2; background: var(--btn-check); color: white; font-size: 1.3rem; }
+        .btn-help { background: var(--btn-help); color: white; }
+        .btn-next { background: var(--btn-new); color: white; }
+        .btn-danger { background: var(--btn-danger); color: white; }
+        .btn-start-test { grid-column: span 2; background: var(--btn-danger); color: white; font-size: 1.4rem; padding: 20px; }
+
+        .feedback { padding: 15px; border-radius: 8px; font-weight: bold; text-align: center; display: none; margin-bottom: 20px; font-size: 1.1rem; }
+        .feedback.success { display: block; background: #d1fae5; color: #065f46; }
+        .feedback.error { display: block; background: #fee2e2; color: #991b1b; }
+
+        .progress-info { display: flex; justify-content: space-between; font-weight: bold; color: #64748b; margin-bottom: 15px; padding: 0 5px; }
+        .legend { font-size: 0.9rem; color: #64748b; line-height: 1.6; background: #f4f6f9; padding: 15px; border-radius: 10px; }
+
+        svg { background: white; border: 2px solid #e2e8f0; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); width: 100%; max-width: 550px; height: auto; }
+        .handle { cursor: grab; }
+        .handle:active { cursor: grabbing; r: 10; }
+
+        /* Inputok */
+        .math-input-row { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.5rem; margin: 20px 0; flex-wrap: wrap; }
+        .math-input { width: 65px; padding: 8px; font-size: 1.2rem; font-family: 'Poppins'; text-align: center; border: 2px solid var(--primary-dark); border-radius: 8px; outline: none; background: #fff; color: var(--primary-dark); font-weight: bold; }
+        .math-input:focus { border-color: var(--btn-new); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+        .sign-toggle { width: 45px; height: 45px; font-size: 1.8rem; font-weight: bold; background: var(--tab-inactive-bg); color: var(--primary-dark); border: 2px solid var(--primary-dark); border-radius: 8px; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: all 0.2s; }
+        .sign-toggle:hover { background: #cbd5e1; }
+        .hint-box { display: none; background: #fff8eb; border-left: 4px solid var(--btn-help); padding: 15px; border-radius: 0 8px 8px 0; margin-bottom: 20px; font-size: 1rem; color: #b45309; }
+
+        /* Kvíz Opciók */
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .option-btn { background: white; border: 2px solid var(--primary-dark); color: var(--primary-dark); padding: 15px 10px; border-radius: 8px; font-size: 1.1rem; font-family: 'Poppins'; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; min-height: 60px; }
+        .option-btn:hover { background: #e0e7ff; }
+        .option-btn.correct { background: var(--btn-check); border-color: var(--btn-check); color: white; }
+        .option-btn.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; opacity: 0.6; cursor: not-allowed; }
+        .option-btn.selected { background: var(--primary-dark); color: white; border-color: var(--primary-dark); }
+        
+        .graph-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(30, 41, 59, 0.95); border-radius: 12px; display: flex; justify-content: center; align-items: center; color: white; font-size: 1.8rem; font-family: 'Poppins'; font-weight: bold; flex-direction: column; z-index: 10; display: none; }
+        .graph-overlay i { font-size: 3rem; margin-bottom: 15px; color: var(--btn-help); }
+        
+        /* Teszt Eredmény Képernyő */
+        .result-container { display: flex; flex-direction: column; width: 100%; max-height: 600px; overflow-y: auto; padding-right: 10px; }
+        .test-header { text-align: center; margin-bottom: 20px; }
+        .test-header h2 { font-size: 2rem; color: var(--primary-dark); }
+        .percentage { font-size: 3.5rem; font-family: 'Poppins'; font-weight: bold; margin: 10px 0; }
+        
+        .skill-analysis { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+        .skill-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: bold; color: #475569; }
+        .skill-bar-bg { width: 100%; background: #e2e8f0; height: 10px; border-radius: 5px; overflow: hidden; margin-bottom: 15px;}
+        .skill-bar-fill { height: 100%; transition: width 1s ease-in-out; }
+
+        .dev-plan { background: #eff6ff; border-left: 5px solid var(--btn-new); padding: 15px; border-radius: 0 8px 8px 0; margin-bottom: 30px; font-size: 1.05rem; line-height: 1.5;}
+
+        .correction-list { display: flex; flex-direction: column; gap: 15px; }
+        .corr-item { background: white; border: 1px solid #e2e8f0; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .corr-item.corr-success { border-left: 5px solid var(--btn-check); }
+        .corr-item.corr-fail { border-left: 5px solid var(--btn-danger); }
+        .corr-title { font-weight: bold; color: var(--primary-dark); margin-bottom: 10px; }
+        .corr-ans { font-size: 1.1rem; margin-bottom: 5px; display: flex; align-items: center; gap: 10px;}
+        .corr-ans.user { color: #64748b; }
+        .corr-ans.target { color: var(--btn-check); font-weight: bold; }
+
+        /* Játék Animáció Célkereszt */
+        .slider-container { display: flex; flex-direction: column; gap: 12px; background: #f8fafc; padding: 15px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 20px; }
+        .slider-group { display: flex; flex-direction: column; gap: 4px; }
+        .slider-label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.95rem; color: var(--primary-dark); }
+        .slider-group input { width: 100%; cursor: pointer; accent-color: var(--primary-dark); }
+        .balloon { transition: opacity 0.2s, transform 0.2s; }
+        .balloon.popped { opacity: 0; transform: scale(1.5); }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <h1>Másodfokú függvények</h1>
+            <div class="score-badge">Összpontszám: <span id="global-score">0</span> pont</div>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab active" onclick="switchTab(1)">1. Grafikon</button>
+            <button class="tab" onclick="switchTab(2)">2. Képlet</button>
+            <button class="tab" onclick="switchTab(3)">3. Jellemzés</button>
+            <button class="tab" onclick="switchTab(4)">4. Teszt</button>
+            <button class="tab" onclick="switchTab(5)">5. Játék</button>
+        </nav>
+
+        <main>
+            <section id="module-1" class="module-content active">
+                <div class="left-panel">
+                    <div>
+                        <div class="progress-info">
+                            <span>Kiválasztott szint:</span>
+                            <span id="mod1-level-correct" style="color: var(--primary-dark);">Helyes: 0 / 5</span>
+                        </div>
+                        <div class="level-selector" id="mod1-levels">
+                            <button class="level-btn active" onclick="mod1_changeLevel(1)">1<small>10p</small></button>
+                            <button class="level-btn" onclick="mod1_changeLevel(2)">2<small>10p</small></button>
+                            <button class="level-btn" onclick="mod1_changeLevel(3)">3<small>10p</small></button>
+                            <button class="level-btn" onclick="mod1_changeLevel(4)">4<small>20p</small></button>
+                            <button class="level-btn" onclick="mod1_changeLevel(5)">5<small>30p</small></button>
+                        </div>
+                        <div class="task-card">
+                            <h3 id="mod1-level-title">1. Szint: Csak függőleges eltolás</h3>
+                            <div class="equation" id="mod1-target-equation">$$f(x) = x^2 + 3$$</div>
+                        </div>
+                        <div class="hint-box" id="mod1-hint-box" style="border-color: var(--primary-dark); color: var(--primary-dark);">
+                            A Te parabolád jelenleg: <br><span id="mod1-user-equation">$$f(x) = x^2$$</span>
+                        </div>
+                        <div id="mod1-feedback-box" class="feedback"></div>
+                        <div class="controls">
+                            <button class="action-btn btn-check" onclick="mod1_checkSolution()">Ellenőrzés</button>
+                            <button class="action-btn btn-help" onclick="mod1_toggleHelp()">Segítség</button>
+                            <button class="action-btn btn-next" onclick="mod1_generateTask()">Új feladat</button>
+                        </div>
+                    </div>
+                    <div class="legend">🟣 <strong>Lila pont:</strong> Csúcspont (eltolás) | 🟠 <strong>Narancs pont:</strong> Meredekség</div>
+                </div>
+                <div class="right-panel">
+                    <svg id="mod1-graph" viewBox="0 0 550 550">
+                        <g id="mod1-grid"></g><g id="mod1-axes"></g>
+                        <path id="mod1-path" d="" fill="none" stroke="var(--btn-new)" stroke-width="3" opacity="0.85"/>
+                        <line id="mod1-line" x1="0" y1="0" x2="0" y2="0" stroke="#94a3b8" stroke-dasharray="4" stroke-width="1.5" />
+                        <circle id="mod1-vertex" class="handle" cx="275" cy="275" r="8" fill="#9333ea" stroke="white" stroke-width="2" />
+                        <circle id="mod1-control" class="handle" cx="297" cy="253" r="8" fill="#ea580c" stroke="white" stroke-width="2" />
+                    </svg>
+                </div>
+            </section>
+
+            <section id="module-2" class="module-content">
+                <div class="left-panel">
+                    <div>
+                        <div class="progress-info">
+                            <span>Kiválasztott szint:</span>
+                            <span id="mod2-level-correct" style="color: var(--primary-dark);">Helyes: 0 / 5</span>
+                        </div>
+                        <div class="level-selector" id="mod2-levels">
+                            <button class="level-btn active" onclick="mod2_changeLevel(1)">1<small>10p</small></button>
+                            <button class="level-btn" onclick="mod2_changeLevel(2)">2<small>10p</small></button>
+                            <button class="level-btn" onclick="mod2_changeLevel(3)">3<small>10p</small></button>
+                            <button class="level-btn" onclick="mod2_changeLevel(4)">4<small>20p</small></button>
+                            <button class="level-btn" onclick="mod2_changeLevel(5)">5<small>30p</small></button>
+                        </div>
+                        <div class="task-card">
+                            <h3 id="mod2-level-title">1. Szint: y-tengely menti eltolás</h3>
+                            <p style="text-align: center; color: var(--primary-dark); font-weight: bold;">Mi a grafikonhoz tartozó függvény képlete?</p>
+                            <div class="math-input-row" id="mod2-input-container"></div>
+                        </div>
+                        <div class="hint-box" id="mod2-hint-box"></div>
+                        <div id="mod2-feedback-box" class="feedback"></div>
+                        <div class="controls">
+                            <button class="action-btn btn-check" onclick="mod2_checkSolution()">Ellenőrzés</button>
+                            <button class="action-btn btn-help" onclick="mod2_toggleHelp()">Segítség</button>
+                            <button class="action-btn btn-next" onclick="mod2_generateTask()">Új feladat</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="right-panel">
+                    <svg id="mod2-graph" viewBox="0 0 550 550" style="cursor: default;">
+                        <g id="mod2-grid"></g><g id="mod2-axes"></g>
+                        <path id="mod2-path" d="" fill="none" stroke="var(--btn-new)" stroke-width="4"/>
+                        <circle id="mod2-vertex" cx="275" cy="275" r="5" fill="#9333ea" opacity="0.6"/>
+                        <circle id="mod2-control" cx="0" cy="0" r="5" fill="#ea580c" opacity="0.8" style="display:none;"/>
+                    </svg>
+                </div>
+            </section>
+
+            <section id="module-3" class="module-content">
+                <div class="left-panel">
+                    <div>
+                        <div class="progress-info">
+                            <span>Kiválasztott szint:</span>
+                            <span id="mod3-level-correct" style="color: var(--primary-dark);">Helyes: 0 / 5</span>
+                        </div>
+                        <div class="level-selector" id="mod3-levels">
+                            <button class="level-btn active" onclick="mod3_changeLevel(1)">1<small>10p</small></button>
+                            <button class="level-btn" onclick="mod3_changeLevel(2)">2<small>10p</small></button>
+                            <button class="level-btn" onclick="mod3_changeLevel(3)">3<small>10p</small></button>
+                            <button class="level-btn" onclick="mod3_changeLevel(4)">4<small>20p</small></button>
+                            <button class="level-btn" onclick="mod3_changeLevel(5)">5<small>30p</small></button>
+                        </div>
+                        
+                        <div class="task-card">
+                            <h3 id="mod3-level-title" style="margin-bottom: 5px;">1. Szint: Vizuális (2 opció)</h3>
+                            <p id="mod3-question" style="font-weight:bold; color:var(--primary-dark); font-size:1.2rem; text-align:center; margin-bottom: 10px;">Kérdés betöltése...</p>
+                            <div id="mod3-equation-container" class="equation" style="display:none; font-size:1.5rem; min-height: 40px;"></div>
+                        </div>
+
+                        <div id="mod3-options" class="options-grid"></div>
+                        <div class="hint-box" id="mod3-hint-box"></div>
+                        <div id="mod3-feedback-box" class="feedback"></div>
+
+                        <div class="controls" style="grid-template-columns: 1fr 1fr;">
+                            <button class="action-btn btn-help" onclick="mod3_toggleHelp()">Segítség</button>
+                            <button class="action-btn btn-next" onclick="mod3_generateTask()">Új feladat</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="right-panel">
+                    <div id="mod3-graph-overlay" class="graph-overlay"><span style="font-size: 3rem;">🔒</span><span>Nincs grafikus segítség!</span></div>
+                    <svg id="mod3-graph" viewBox="0 0 550 550" style="cursor: default;">
+                        <g id="mod3-grid"></g><g id="mod3-axes"></g>
+                        <g id="mod3-helpers"></g>
+                        <path id="mod3-path" d="" fill="none" stroke="var(--btn-new)" stroke-width="4"/>
+                    </svg>
+                </div>
+            </section>
+
+            <section id="module-4" class="module-content">
+                <div class="left-panel" id="mod4-setup-screen">
+                    <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+                        <h2 style="font-size: 2rem; color: var(--primary-dark); margin-bottom: 20px; text-align: center;">Összefoglaló Vizsga</h2>
+                        <p style="font-size: 1.1rem; line-height: 1.6; margin-bottom: 30px; text-align: center; color: #475569;">
+                            Ideje próbára tenni a tudásod! Ez a teszt <strong>8 feladatból</strong> áll:<br>
+                            • 3 db Grafikon ábrázolása<br>
+                            • 2 db Képlet megadása (beviteli mezőkkel!)<br>
+                            • 3 db Függvényjellemzés<br><br>
+                            ⚠️ <strong>Nincs segítség!</strong> Nincsenek mankók, és csak a teszt legvégén kapod meg a részletes kompetencia-kiértékelést, a javítókulcsot és a fejlesztési tervet.
+                        </p>
+                        <div class="controls"><button class="action-btn btn-start-test" onclick="mod4_startTest()">Teszt Indítása!</button></div>
+                    </div>
+                </div>
+
+                <div class="left-panel" id="mod4-quiz-screen" style="display: none;">
+                    <div>
+                        <div class="progress-info">
+                            <span style="color: var(--btn-danger);">Szigorú teszt mód</span>
+                            <span id="mod4-progress" style="color: var(--primary-dark);">Feladat: 1 / 8</span>
+                        </div>
+                        
+                        <div class="task-card" id="mod4-task-card">
+                            <h3 id="mod4-task-type">Kérdés típusa</h3>
+                            <p id="mod4-question-text" style="font-weight:bold; color:var(--primary-dark); font-size:1.2rem; text-align:center; margin-bottom: 10px;"></p>
+                            <div id="mod4-equation-container" class="equation" style="display:none; font-size:1.5rem; min-height: 40px;"></div>
+                        </div>
+
+                        <div id="mod4-interaction-area"></div>
+
+                        <div class="controls" style="grid-template-columns: 1fr;">
+                            <button class="action-btn btn-next" id="mod4-next-btn" onclick="mod4_submitAnswer()">Tovább a következő feladatra</button>
+                        </div>
+                    </div>
+                    <div class="legend" id="mod4-legend" style="display: none;">🟣 <strong>Lila pont:</strong> Csúcspont (eltolás) | 🟠 <strong>Narancs pont:</strong> Meredekség</div>
+                </div>
+
+                <div class="result-container" id="mod4-result-screen" style="display: none; width: 100%;">
+                    <div class="test-header">
+                        <h2>Teszt Kiértékelése</h2>
+                        <div class="percentage" id="mod4-final-percentage">0%</div>
+                        <div style="font-size: 1.2rem; color: #475569; margin-bottom: 10px;" id="mod4-points-text">Szerzett pontok: 0</div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                        <div>
+                            <h3 style="color: var(--primary-dark); margin-bottom: 15px;">Készség-elemzés (Kompetenciák)</h3>
+                            <div class="skill-analysis">
+                                <div class="skill-row"><span>Grafikon ábrázolása</span><span id="mod4-skill-1-txt">0%</span></div>
+                                <div class="skill-bar-bg"><div class="skill-bar-fill" id="mod4-skill-1-bar" style="background: var(--btn-new); width: 0%;"></div></div>
+                                
+                                <div class="skill-row"><span>Hozzárendelési szabály felírása</span><span id="mod4-skill-2-txt">0%</span></div>
+                                <div class="skill-bar-bg"><div class="skill-bar-fill" id="mod4-skill-2-bar" style="background: var(--btn-help); width: 0%;"></div></div>
+                                
+                                <div class="skill-row"><span>Függvényjellemzés</span><span id="mod4-skill-3-txt">0%</span></div>
+                                <div class="skill-bar-bg"><div class="skill-bar-fill" id="mod4-skill-3-bar" style="background: var(--color-vertex); width: 0%;"></div></div>
+                            </div>
+
+                            <h3 style="color: var(--primary-dark); margin-bottom: 15px;">Fejlesztési Terv</h3>
+                            <div class="dev-plan" id="mod4-dev-plan">Ide jön a személyre szabott értékelés...</div>
+                            
+                            <button class="action-btn btn-check" style="width: 100%; padding: 20px;" onclick="mod4_resetTest()">Új teszt indítása</button>
+                        </div>
+
+                        <div>
+                            <h3 style="color: var(--primary-dark); margin-bottom: 15px;">Javítókulcs</h3>
+                            <div class="correction-list" id="mod4-correction-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="right-panel" id="mod4-right-panel">
+                    <svg id="mod4-graph" viewBox="0 0 550 550" style="cursor: default;">
+                        <g id="mod4-grid"></g><g id="mod4-axes"></g>
+                        <path id="mod4-path" d="" fill="none" stroke="var(--btn-new)" stroke-width="4"/>
+                        <line id="mod4-line" x1="0" y1="0" x2="0" y2="0" stroke="#94a3b8" stroke-dasharray="4" stroke-width="1.5" style="display:none;" />
+                        <circle id="mod4-vertex" cx="275" cy="275" r="5" fill="#9333ea" style="display:none;"/>
+                        <circle id="mod4-control" cx="0" cy="0" r="5" fill="#ea580c" style="display:none;"/>
+                    </svg>
+                </div>
+            </section>
+
+            <section id="module-5" class="module-content">
+                <div class="left-panel">
+                    <div>
+                        <div class="task-card">
+                            <h3 style="color: var(--btn-danger); font-size: 1.2rem;">Lufilövő Játék</h3>
+                            <p style="color: var(--primary-dark); font-weight: bold; margin: 10px 0;">Hangold be a parabola transzformációs csúszkáit úgy, hogy a görbe eltalálja a koordináta-rendszerben lebegő lufikat, majd tüzelj!</p>
+                            <div style="font-weight:bold; color:var(--btn-check); font-size:1.2rem; background: #e0f2fe; padding: 10px; border-radius: 8px; text-align: center;">Pontszám: <span id="game-score">0</span> pont</div>
+                        </div>
+
+                        <div class="slider-container">
+                            <div class="slider-group">
+                                <div class="slider-label"><span>'a' együttható (meredekség):</span> <span id="m5-val-a">1</span></div>
+                                <input type="range" id="m5-slide-a" min="-4" max="5" step="0.5" value="1" oninput="mod5_updateParabola()">
+                            </div>
+                            <div class="slider-group">
+                                <div class="slider-label"><span>'u' eltolás (X-tengely):</span> <span id="m5-val-u">0</span></div>
+                                <input type="range" id="m5-slide-u" min="-10" max="10" step="1" value="0" oninput="mod5_updateParabola()">
+                            </div>
+                            <div class="slider-group">
+                                <div class="slider-label"><span>'v' eltolás (Y-tengely):</span> <span id="m5-val-v">0</span></div>
+                                <input type="range" id="m5-slide-v" min="-10" max="10" step="1" value="0" oninput="mod5_updateParabola()">
+                            </div>
+                        </div>
+
+                        <div class="equation" id="mod5-equation-container" style="display:flex; font-size:1.5rem; min-height: 40px; margin-bottom: 20px;">$$f(x) = x^2$$</div>
+                        
+                        <div id="mod5-feedback-box" class="feedback"></div>
+
+                        <div class="controls" style="grid-template-columns: 1fr;">
+                            <button class="action-btn btn-danger" id="mod5-fire-btn" style="font-size: 1.5rem; padding: 20px;" onclick="mod5_fire()">🔥 TŰZ!</button>
+                            <button class="action-btn btn-next" id="mod5-next-btn" style="font-size: 1.2rem; padding: 15px;" onclick="mod5_spawnBalloons()">Új lufik generálása</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="right-panel">
+                    <svg id="mod5-graph" viewBox="0 0 550 550" style="cursor: crosshair;">
+                        <g id="mod5-grid"></g><g id="mod5-axes"></g>
+                        <path id="mod5-path" d="" fill="none" stroke="var(--btn-new)" stroke-width="4" opacity="0.6"/>
+                        <g id="mod5-balloons"></g>
+                        <circle id="mod5-laser" cx="0" cy="0" r="6" fill="#ef4444" opacity="0" />
+                    </svg>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        let globalScore = 0;
+        const width = 550, height = 550;
+        const centerX = width / 2, centerY = height / 2;
+        const scale = 22; 
+        const allowedA = [-2, -1, -0.5, 0.5, 1, 2, 3];
+
+        function updateGlobalScore(points) { 
+            globalScore += points; 
+            document.getElementById('global-score').innerText = globalScore; 
+        }
+        
+        function switchTab(tabIndex) {
+            document.querySelectorAll('.tab').forEach((tab, idx) => { if (idx + 1 === tabIndex) tab.classList.add('active'); else tab.classList.remove('active'); });
+            document.querySelectorAll('.module-content').forEach((mod, idx) => { if (idx + 1 === tabIndex) mod.classList.add('active'); else mod.classList.remove('active'); });
+            
+            if (tabIndex === 1 && !mod1_initialized) mod1_init();
+            if (tabIndex === 2 && !mod2_initialized) mod2_init();
+            if (tabIndex === 3 && !mod3_initialized) mod3_init();
+            if (tabIndex === 4 && !mod4_initialized) mod4_init();
+            if (tabIndex === 5 && !mod5_initialized) mod5_init();
+        }
+
+        function drawGrid(gridId, axesId) {
+            const gridGroup = document.getElementById(gridId), axesGroup = document.getElementById(axesId);
+            let gridHtml = "", axesHtml = "";
+            for (let i = -12; i <= 12; i++) {
+                let pos = centerX + i * scale;
+                gridHtml += `<line x1="${pos}" y1="0" x2="${pos}" y2="${height}" stroke="#e2e8f0" stroke-width="1" />`;
+                let posY = centerY - i * scale;
+                gridHtml += `<line x1="0" y1="${posY}" x2="${width}" y2="${posY}" stroke="#e2e8f0" stroke-width="1" />`;
+                if (i !== 0 && i % 2 === 0) { 
+                    axesHtml += `<text x="${pos}" y="${centerY + 15}" font-size="10" text-anchor="middle" fill="#64748b">${i}</text>`;
+                    axesHtml += `<text x="${centerX - 12}" y="${posY + 4}" font-size="10" text-anchor="end" fill="#64748b">${i}</text>`;
+                }
+            }
+            axesHtml += `<line x1="0" y1="${centerY}" x2="${width}" y2="${centerY}" stroke="#94a3b8" stroke-width="2" />`;
+            axesHtml += `<line x1="${centerX}" y1="0" x2="${centerX}" y2="${height}" stroke="#94a3b8" stroke-width="2" />`;
+            axesHtml += `<text x="${centerX - 10}" y="${centerY + 15}" font-size="10" fill="#64748b">0</text>`;
+            gridGroup.innerHTML = gridHtml; axesGroup.innerHTML = axesHtml;
+        }
+
+        function renderMath() { 
+            if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise().catch((err) => console.log(err.message)); 
+        }
+
+        function generateRandomParams(level) {
+            let a=1, u=0, v=0;
+            if(level===1) { v = Math.floor(Math.random()*17)-8; if(v===0) v=2; }
+            else if(level===2) { u = Math.floor(Math.random()*17)-8; if(u===0) u=3; }
+            else if(level===3) { a = allowedA[Math.floor(Math.random()*allowedA.length)]; }
+            else if(level===4 || level===5) { 
+                a = [-2, -1, 1, 2][Math.floor(Math.random()*4)]; 
+                u = Math.floor(Math.random()*13)-6; 
+                let maxDist = Math.floor(Math.sqrt(9 / Math.abs(a))); 
+                let dist = Math.floor(Math.random() * (maxDist + 1)); 
+                v = -a * (dist * dist); 
+                if(v===0 && level===4) v = a > 0 ? -4 : 4; 
+            }
+            return {a, u, v};
+        }
+
+        function generateFreeParams() {
+            const freeA = [-3, -2, -1, -0.5, 0.5, 1, 2, 3];
+            let a = freeA[Math.floor(Math.random()*freeA.length)];
+            let u = Math.floor(Math.random()*17)-8;
+            let v = Math.floor(Math.random()*17)-8;
+            return {a, u, v};
+        }
+
+        function formatRoot(val) {
+            if (Math.abs(Math.round(val) - val) < 0.0001) return Math.round(val);
+            return parseFloat(val.toFixed(2));
+        }
+
+        function formatEquationLatex(a, u, v, level) {
+            if (level === 5) {
+                let b = -2 * a * u; let c = a * u * u + v;
+                let aStr = a === 1 ? "" : (a === -1 ? "-" : a);
+                let bStr = b === 0 ? "" : (b === 1 ? "+x" : (b === -1 ? "-x" : (b > 0 ? `+${b}x` : `${b}x`)));
+                let cStr = c === 0 ? "" : (c > 0 ? `+${c}` : `${c}`);
+                return `$$f(x) = ${aStr}x^2 ${bStr} ${cStr}$$`;
+            }
+            if (level === 1) return `$$f(x) = x^2 ${v > 0 ? '+'+v : (v < 0 ? v : '')}$$`;
+            if (level === 2) return `$$f(x) = (x ${-u > 0 ? '+'+(-u) : (u === 0 ? '' : -u)})^2$$`;
+            if (level === 3) return `$$f(x) = ${a === 1 ? "" : (a === -1 ? "-" : a)}x^2$$`;
+            
+            let aStr = a === 1 ? "" : (a === -1 ? "-" : a);
+            let xStr = u === 0 ? "x" : `(x ${-u > 0 ? '+'+(-u) : -u})`;
+            let vStr = v === 0 ? "" : (v > 0 ? `+${v}` : v);
+            return `$$f(x) = ${aStr}${xStr}^2 ${vStr}$$`;
+        }
+
+        function toggleSignText(btn) { btn.innerText = btn.innerText === '+' ? '-' : '+'; }
+
+
+        // ================= 1. MODUL (GRAFIKON ÁBRÁZOLÁSA) =================
+        let mod1_initialized = false, mod1_currentLevel = 1, mod1_correct = 0;
+        let mod1_tA = 1, mod1_tU = 0, mod1_tV = 0, mod1_uA = 1, mod1_uU = 0, mod1_uV = 0;
+        let mod1_isDraggingV = false, mod1_isDraggingC = false;
+
+        function mod1_init() { drawGrid('mod1-grid', 'mod1-axes'); mod1_generateTask(); mod1_setupDrag(); mod1_initialized = true; }
+
+        function mod1_changeLevel(lvl) { 
+            mod1_currentLevel = lvl; mod1_correct = 0; 
+            document.querySelectorAll('#mod1-levels .level-btn').forEach((btn, idx) => { if (idx + 1 === lvl) btn.classList.add('active'); else btn.classList.remove('active'); }); 
+            const titles = ["1. Szint: Csak függőleges eltolás", "2. Szint: Csak vízszintes eltolás", "3. Szint: Csak meredekség", "4. Szint: Kanonikus alak", "5. Szint: Általános alak"];
+            document.getElementById('mod1-level-title').innerText = titles[lvl-1]; document.getElementById('mod1-level-correct').innerText = `Helyes: ${mod1_correct} / 5`; 
+            mod1_generateTask(); 
+        }
+
+        function mod1_generateTask() { 
+            document.getElementById('mod1-feedback-box').className = "feedback"; document.getElementById('mod1-feedback-box').style.display = "none";
+            document.getElementById('mod1-hint-box').style.display = "none"; mod1_uA = 1; mod1_uU = 0; mod1_uV = 0; 
+            let p = generateRandomParams(mod1_currentLevel); mod1_tA = p.a; mod1_tU = p.u; mod1_tV = p.v; 
+            document.getElementById('mod1-target-equation').innerHTML = formatEquationLatex(mod1_tA, mod1_tU, mod1_tV, mod1_currentLevel); 
+            mod1_updateGraph(); renderMath(); 
+        }
+
+        function mod1_updateGraph() { 
+            let d = ""; for (let i = 0; i <= width; i++) { let mX = (i - centerX) / scale, mY = mod1_uA * Math.pow(mX - mod1_uU, 2) + mod1_uV, pY = centerY - mY * scale; if (i === 0) d += `M ${i} ${pY}`; else d += ` L ${i} ${pY}`; } 
+            document.getElementById('mod1-path').setAttribute('d', d); 
+            const vX = centerX + mod1_uU * scale, vY = centerY - mod1_uV * scale, cX = centerX + (mod1_uU + 1) * scale, cY = centerY - (mod1_uV + mod1_uA) * scale; 
+            document.getElementById('mod1-vertex').setAttribute('cx', vX); document.getElementById('mod1-vertex').setAttribute('cy', vY); 
+            document.getElementById('mod1-control').setAttribute('cx', cX); document.getElementById('mod1-control').setAttribute('cy', cY); 
+            let line = document.getElementById('mod1-line'); line.setAttribute('x1', vX); line.setAttribute('y1', vY); line.setAttribute('x2', cX); line.setAttribute('y2', cY); 
+            if (mod1_currentLevel <= 2) { document.getElementById('mod1-control').style.display="none"; line.style.display="none"; document.getElementById('mod1-vertex').style.display="block"; } 
+            else if (mod1_currentLevel === 3) { document.getElementById('mod1-vertex').style.display="none"; document.getElementById('mod1-control').style.display="block"; line.style.display="block"; } 
+            else { document.getElementById('mod1-control').style.display="block"; line.style.display="block"; document.getElementById('mod1-vertex').style.display="block"; } 
+        }
+
+        function mod1_setupDrag() { 
+            const svg = document.getElementById('mod1-graph'), v = document.getElementById('mod1-vertex'), c = document.getElementById('mod1-control'); 
+            v.addEventListener('mousedown', () => mod1_isDraggingV = true); c.addEventListener('mousedown', () => mod1_isDraggingC = true); 
+            v.addEventListener('touchstart', (e) => { mod1_isDraggingV = true; e.preventDefault(); }); c.addEventListener('touchstart', (e) => { mod1_isDraggingC = true; e.preventDefault(); }); 
+            window.addEventListener('mouseup', () => { if(mod1_isDraggingV || mod1_isDraggingC) { document.getElementById('mod1-user-equation').innerHTML = formatEquationLatex(mod1_uA, mod1_uU, mod1_uV, 4); renderMath(); } mod1_isDraggingV = false; mod1_isDraggingC = false; }); 
+            window.addEventListener('touchend', () => { mod1_isDraggingV = false; mod1_isDraggingC = false; }); 
+            window.addEventListener('mousemove', (e) => mod1_drag(e, svg)); window.addEventListener('touchmove', (e) => mod1_drag(e, svg), { passive: false }); 
+        }
+
+        function mod1_drag(e, svg) { 
+            if (!mod1_isDraggingV && !mod1_isDraggingC) return; if(e.cancelable) e.preventDefault(); 
+            const rect = svg.getBoundingClientRect(); let cX = e.clientX || (e.touches && e.touches[0].clientX), cY = e.clientY || (e.touches && e.touches[0].clientY); 
+            let mX = (cX - rect.left) * (width / rect.width), mY = (cY - rect.top) * (height / rect.height); let mathX = (mX - centerX) / scale, mathY = -(mY - centerY) / scale; 
+            if (mod1_isDraggingV) { let tX = Math.round(mathX), tY = Math.round(mathY); if (mod1_currentLevel === 3) { tX = 0; tY = 0; } mod1_uU = Math.max(-10, Math.min(10, tX)); mod1_uV = Math.max(-10, Math.min(10, tY)); } 
+            else if (mod1_isDraggingC) { let rawA = mathY - mod1_uV; mod1_uA = allowedA.reduce((prev, curr) => (Math.abs(curr - rawA) < Math.abs(prev - rawA) ? curr : prev)); } 
+            mod1_updateGraph(); 
+        }
+
+        function mod1_toggleHelp() { 
+            const box = document.getElementById('mod1-hint-box'); 
+            if (box.style.display === 'block') { box.style.display = 'none'; } 
+            else { document.getElementById('mod1-user-equation').innerHTML = formatEquationLatex(mod1_uA, mod1_uU, mod1_uV, 4); box.style.display = 'block'; renderMath(); } 
+        }
+
+        function mod1_checkSolution() { 
+            const fb = document.getElementById('mod1-feedback-box'); fb.style.display = "block";
+            if (mod1_uA === mod1_tA && mod1_uU === mod1_tU && mod1_uV === mod1_tV) { 
+                fb.innerText = "Kiváló! Pontos megoldás! 🎉"; fb.className = "feedback success"; updateGlobalScore([0,10,10,10,20,30][mod1_currentLevel]); mod1_correct++; 
+                document.getElementById('mod1-level-correct').innerText = `Helyes: ${mod1_correct} / 5`; 
+                if (mod1_correct === 5 && mod1_currentLevel < 5) { setTimeout(() => { if (confirm("Szint teljesítve! Mehet a következő?")) mod1_changeLevel(mod1_currentLevel + 1); }, 200); } 
+            } else { fb.innerText = "Sajnos nem pontos. Használd a Segítség gombot!"; fb.className = "feedback error"; } 
+        }
+
+
+        // ================= 2. MODUL (KÉPLET LEOLVASÁSA) =================
+        let mod2_initialized = false, mod2_currentLevel = 1, mod2_correct = 0, mod2_tA = 1, mod2_tU = 0, mod2_tV = 0;
+
+        function mod2_init() { drawGrid('mod2-grid', 'mod2-axes'); mod2_generateTask(); mod2_initialized = true; }
+
+        function mod2_changeLevel(lvl) { 
+            mod2_currentLevel = lvl; mod2_correct = 0; document.querySelectorAll('#mod2-levels .level-btn').forEach((btn, idx) => { if (idx + 1 === lvl) btn.classList.add('active'); else btn.classList.remove('active'); }); 
+            const titles = ["1. Szint: Csak függőleges eltolás", "2. Szint: Csak vízszintes eltolás", "3. Szint: Meredekség (a*x²)", "4. Szint: Kanonikus alak", "5. Szint: Általános alak"];
+            document.getElementById('mod2-level-title').innerText = titles[lvl-1]; document.getElementById('mod2-level-correct').innerText = `Helyes: ${mod2_correct} / 5`; mod2_generateTask(); 
+        }
+        
+        function mod2_generateTask() {
+            document.getElementById('mod2-feedback-box').className = "feedback"; document.getElementById('mod2-feedback-box').style.display = "none"; document.getElementById('mod2-hint-box').style.display = "none";
+            let p = generateRandomParams(mod2_currentLevel); mod2_tA = p.a; mod2_tU = p.u; mod2_tV = p.v;
+            let d = ""; for (let i = 0; i <= width; i++) { let mX = (i - centerX) / scale, mY = mod2_tA * Math.pow(mX - mod2_tU, 2) + mod2_tV, pY = centerY - mY * scale; if (i === 0) d += `M ${i} ${pY}`; else d += ` L ${i} ${pY}`; }
+            document.getElementById('mod2-path').setAttribute('d', d);
+            document.getElementById('mod2-vertex').setAttribute('cx', centerX + mod2_tU * scale); document.getElementById('mod2-vertex').setAttribute('cy', centerY - mod2_tV * scale);
+            let ctrl = document.getElementById('mod2-control');
+            if(mod2_currentLevel >= 3) { ctrl.setAttribute('cx', centerX + (mod2_tU + 1) * scale); ctrl.setAttribute('cy', centerY - (mod2_tV + mod2_tA) * scale); ctrl.style.display = "block"; } else { ctrl.style.display = "none"; }
+
+            const cont = document.getElementById('mod2-input-container'); let html = "";
+            if (mod2_currentLevel === 1) html = `<span>\\( f(x) = x^2 \\)</span><button id="m2-sign-v" class="sign-toggle" onclick="toggleSignText(this)">+</button><input type="number" id="m2-v" class="math-input" min="0" step="1">`;
+            else if (mod2_currentLevel === 2) html = `<span>\\( f(x) = (x \\)</span><button id="m2-sign-u" class="sign-toggle" onclick="toggleSignText(this)">+</button><input type="number" id="m2-u" class="math-input" min="0" step="1"><span>\\( )^2 \\)</span>`;
+            else if (mod2_currentLevel === 3) html = `<span>\\( f(x) = \\)</span><input type="number" id="m2-a" class="math-input" step="0.5"><span>\\( x^2 \\)</span>`;
+            else if (mod2_currentLevel === 4) html = `<span>\\( f(x) = \\)</span><input type="number" id="m2-a" class="math-input" step="0.5"><span>\\( \\cdot (x \\)</span><button id="m2-sign-u" class="sign-toggle" onclick="toggleSignText(this)">-</button><input type="number" id="m2-u" class="math-input" min="0" step="1"><span>\\( )^2 \\)</span><button id="m2-sign-v" class="sign-toggle" onclick="toggleSignText(this)">+</button><input type="number" id="m2-v" class="math-input" min="0" step="1">`;
+            else if (mod2_currentLevel === 5) html = `<span>\\( f(x) = \\)</span><input type="number" id="m2-a" class="math-input" step="0.5"><span>\\( x^2 \\)</span><button id="m2-sign-b" class="sign-toggle" onclick="toggleSignText(this)">+</button><input type="number" id="m2-b" class="math-input" min="0" step="1"><span>\\( x \\)</span><button id="m2-sign-c" class="sign-toggle" onclick="toggleSignText(this)">+</button><input type="number" id="m2-c" class="math-input" min="0" step="1">`;
+            cont.innerHTML = html; renderMath();
+        }
+
+        function mod2_toggleHelp() {
+            const box = document.getElementById('mod2-hint-box');
+            if (box.style.display === 'block') { box.style.display = 'none'; }
+            else {
+                let hint = "";
+                if (mod2_currentLevel <= 2) hint = `<strong>Tipp:</strong> Keresd meg a csúcspontot! A lila pont koordinátái: <strong>(${mod2_tU}; ${mod2_tV})</strong>. Ebből be tudod írni az eltolást.`;
+                else if (mod2_currentLevel === 3) hint = `<strong>Tipp:</strong> A meredekséget (\\(a\\)) úgy kapod meg, ha megnézed, mennyit változik az Y értéke, amikor a lila csúcsponttól pontosan 1 egységet lépsz jobbra. Segítségként nézd meg a narancssárga pontot!`;
+                else if (mod2_currentLevel === 4) hint = `<strong>Tipp:</strong> Keresd meg a csúcspontot! A lila pont koordinátái: <strong>(${mod2_tU}; ${mod2_tV})</strong>. A meredekséget (\\(a\\)) a narancs pontnál tudod leolvasni!`;
+                else hint = `<strong>Tipp:</strong> Először olvasd le a csúcspontot <strong>(${mod2_tU}; ${mod2_tV})</strong> és a meredekséget a narancs pontnál (\\(a=${mod2_tA}\\)), írd fel a kanonikus alakot papíron, majd bontsd fel a zárójelet az \\(ax^2+bx+c\\) alakhoz!`;
+                box.innerHTML = hint; box.style.display = 'block'; renderMath();
+            }
+        }
+
+        function mod2_checkSolution() {
+            const fb = document.getElementById('mod2-feedback-box'); fb.style.display = "block"; let isCorrect = false;
+            try {
+                if (mod2_currentLevel === 1) { isCorrect = (parseFloat(document.getElementById('m2-v').value) * (document.getElementById('m2-sign-v').innerText === '+' ? 1 : -1) === mod2_tV); } 
+                else if (mod2_currentLevel === 2) { isCorrect = (-parseFloat(document.getElementById('m2-u').value) * (document.getElementById('m2-sign-u').innerText === '+' ? 1 : -1) === mod2_tU); }
+                else if (mod2_currentLevel === 3) { isCorrect = (parseFloat(document.getElementById('m2-a').value) === mod2_tA); }
+                else if (mod2_currentLevel === 4) { isCorrect = (parseFloat(document.getElementById('m2-a').value) === mod2_tA && -parseFloat(document.getElementById('m2-u').value) * (document.getElementById('m2-sign-u').innerText === '+' ? 1 : -1) === mod2_tU && parseFloat(document.getElementById('m2-v').value) * (document.getElementById('m2-sign-v').innerText === '+' ? 1 : -1) === mod2_tV); }
+                else if (mod2_currentLevel === 5) { isCorrect = (parseFloat(document.getElementById('m2-a').value) === mod2_tA && parseFloat(document.getElementById('m2-b').value) * (document.getElementById('m2-sign-b').innerText === '+' ? 1 : -1) === -2*mod2_tA*mod2_tU && parseFloat(document.getElementById('m2-c').value) * (document.getElementById('m2-sign-c').innerText === '+' ? 1 : -1) === mod2_tA*mod2_tU*mod2_tU+mod2_tV); }
+            } catch(e) { isCorrect = false; }
+            if (isCorrect) { fb.innerText = "Tökéletes! Helyes képlet! 🎉"; fb.className = "feedback success"; updateGlobalScore([0,10,10,10,20,30][mod2_currentLevel]); mod2_correct++; document.getElementById('mod2-level-correct').innerText = `Helyes: ${mod2_correct} / 5`; if (mod2_correct === 5 && mod2_currentLevel < 5) { setTimeout(() => { if (confirm("Szint teljesítve! Mehet a következő?")) mod2_changeLevel(mod2_currentLevel + 1); }, 200); } } else { fb.innerText = "Valami nem stimmel az előjelekkel vagy a számokkal. Próbáld újra!"; fb.className = "feedback error"; }
+        }
+
+
+        // ================= 3. MODUL (FÜGGVÉNYJELLEMZÉS) =================
+        let mod3_initialized = false, mod3_currentLevel = 1, mod3_correct = 0, mod3_tA = 1, mod3_tU = 0, mod3_tV = 0, mod3_qType = "";
+        let mod3_currentPoints = 10;
+        const mod3_qTypes = ['range', 'vertex', 'extremum', 'roots', 'monotonicity'];
+        const mod3_qTitles = { 'range': 'Mi a függvény értékkészlete?', 'vertex': 'Mik a csúcspont (tengelypont) koordinátái?', 'extremum': 'Milyen szélsőértéke van a függvénynek?', 'roots': 'Hol vannak a függvény zérushelyei?', 'monotonicity': 'Melyik intervallumon szigorúan monoton növekvő?' };
+
+        function mod3_init() { drawGrid('mod3-grid', 'mod3-axes'); mod3_generateTask(); mod3_initialized = true; }
+        
+        function mod3_changeLevel(lvl) { 
+            mod3_currentLevel = lvl; mod3_correct = 0; 
+            document.querySelectorAll('#mod3-levels .level-btn').forEach((btn, idx) => { if (idx + 1 === lvl) btn.classList.add('active'); else btn.classList.remove('active'); }); 
+            document.getElementById('mod3-level-title').innerText = ["1. Szint: Vizuális (2 opció)", "2. Szint: Vizuális (3 opció)", "3. Szint: Vizuális (4 opció)", "4. Szint: Algebrai (5 opció)", "5. Szint: Algebrai (6 opció)"][lvl-1]; 
+            document.getElementById('mod3-level-correct').innerText = `Helyes: ${mod3_correct} / 5`; mod3_generateTask(); 
+        }
+
+        function getMod3Answers(type, a, u, v, level) {
+            let options = []; 
+            let optCount = level + 1; 
+            let correctStr = "";
+            if(type === 'range') correctStr = a > 0 ? `\\( y \\in [${v}; \\infty[ \\)` : `\\( y \\in ]-\\infty; ${v}] \\)`;
+            else if(type === 'vertex') correctStr = `\\( (${u}; ${v}) \\)`;
+            else if(type === 'extremum') correctStr = a > 0 ? `Minimum, értéke: ${v}` : `Maximum, értéke: ${v}`;
+            else if(type === 'monotonicity') correctStr = a > 0 ? `\\( [${u}; \\infty[ \\)` : `\\( ]-\\infty; ${u}] \\)`;
+            else if(type === 'roots') {
+                if (-v/a < 0) correctStr = "Nincs zérushelye";
+                else if (v === 0) correctStr = `\\( x = ${u} \\)`;
+                else { 
+                    let rootDist = Math.sqrt(-v/a); 
+                    correctStr = `\\( x_1 = ${formatRoot(u - rootDist)}; \\, x_2 = ${formatRoot(u + rootDist)} \\)`; 
+                }
+            }
+            options.push({ text: correctStr, correct: true });
+
+            let safeLoops = 0;
+            while(options.length < optCount && safeLoops < 50) {
+                safeLoops++; let wrongStr = ""; let randVal = Math.floor(Math.random()*10)-5;
+                if(type === 'range') {
+                    let wDir = Math.random() > 0.5 ? 1 : -1; let wV = v + (Math.random() > 0.5 ? randVal : 0);
+                    if(wDir===1 && wV===v && a>0) continue; 
+                    wrongStr = wDir > 0 ? `\\( y \\in [${wV}; \\infty[ \\)` : `\\( y \\in ]-\\infty; ${wV}] \\)`;
+                } else if(type === 'vertex') wrongStr = `\\( (${u + (Math.random()>0.5?1:-1)}; ${v + randVal}) \\)`;
+                else if(type === 'extremum') { let wType = Math.random() > 0.5 ? 'Minimum' : 'Maximum'; wrongStr = `${wType}, értéke: ${v + (wType===(a>0?'Minimum':'Maximum') ? (randVal===0?1:randVal) : 0)}`; } 
+                else if(type === 'monotonicity') { let wDir = Math.random() > 0.5 ? 1 : -1; wrongStr = wDir > 0 ? `\\( [${u + randVal}; \\infty[ \\)` : `\\( ]-\\infty; ${u + randVal}] \\)`; } 
+                else if(type === 'roots') {
+                    let wOpt = Math.random();
+                    if(wOpt < 0.2) wrongStr = "Nincs zérushelye";
+                    else if(wOpt < 0.5) wrongStr = `\\( x = ${u + randVal} \\)`;
+                    else {
+                        let wD = Math.abs(randVal) + (Math.random() > 0.5 ? parseFloat((Math.random()).toFixed(2)) : 0);
+                        if (wD === 0) wD = 1.25;
+                        wrongStr = `\\( x_1 = ${formatRoot(u - wD)}; \\, x_2 = ${formatRoot(u + wD)} \\)`;
+                    }
+                }
+                if(!options.some(opt => opt.text === wrongStr)) options.push({ text: wrongStr, correct: false });
+            }
+            return options.sort(() => Math.random() - 0.5);
+        }
+
+        function mod3_generateTask() {
+            document.getElementById('mod3-feedback-box').className = "feedback"; document.getElementById('mod3-feedback-box').style.display = "none";
+            document.getElementById('mod3-hint-box').style.display = "none"; document.getElementById('mod3-helpers').innerHTML = ""; 
+            mod3_currentPoints = [0, 10, 10, 10, 20, 30][mod3_currentLevel];
+            
+            let p = generateFreeParams(); 
+            mod3_tA = p.a; mod3_tU = p.u; mod3_tV = p.v;
+            mod3_qType = mod3_qTypes[Math.floor(Math.random() * mod3_qTypes.length)];
+            
+            document.getElementById('mod3-question').innerText = mod3_qTitles[mod3_qType];
+
+            if (mod3_currentLevel <= 3) {
+                document.getElementById('mod3-graph-overlay').style.display = "none"; document.getElementById('mod3-equation-container').style.display = "none";
+                let d = ""; for (let i = 0; i <= width; i++) { let mX = (i - centerX) / scale, mY = mod3_tA * Math.pow(mX - mod3_tU, 2) + mod3_tV, pY = centerY - mY * scale; if (i === 0) d += `M ${i} ${pY}`; else d += ` L ${i} ${pY}`; }
+                document.getElementById('mod3-path').setAttribute('d', d);
+            } else {
+                document.getElementById('mod3-graph-overlay').style.display = "flex"; document.getElementById('mod3-equation-container').innerHTML = formatEquationLatex(mod3_tA, mod3_tU, mod3_tV, mod3_currentLevel); document.getElementById('mod3-equation-container').style.display = "flex";
+            }
+
+            let options = getMod3Answers(mod3_qType, mod3_tA, mod3_tU, mod3_tV, mod3_currentLevel);
+            let optHtml = ""; options.forEach((opt) => { optHtml += `<button class="option-btn" onclick="mod3_checkAnswer(this, ${opt.correct})">${opt.text}</button>`; });
+            document.getElementById('mod3-options').innerHTML = optHtml; renderMath();
+        }
+
+        function mod3_checkAnswer(btn, isCorrect) {
+            if (btn.classList.contains('wrong') || btn.classList.contains('correct')) return; 
+            const fb = document.getElementById('mod3-feedback-box'); fb.style.display = "block";
+            if (isCorrect) {
+                btn.classList.add('correct'); fb.innerText = `Helyes! Kaptál ${mod3_currentPoints} pontot. 🎉`; fb.className = "feedback success"; 
+                updateGlobalScore(mod3_currentPoints); mod3_correct++; document.getElementById('mod3-level-correct').innerText = `Helyes: ${mod3_correct} / 5`;
+                document.querySelectorAll('#mod3-options .option-btn').forEach(b => { if(!b.classList.contains('correct')) b.classList.add('wrong'); });
+                if (mod3_correct === 5 && mod3_currentLevel < 5) { setTimeout(() => { if (confirm("Szint teljesítve! Mehet a következő?")) mod3_changeLevel(mod3_currentLevel + 1); }, 800); }
+            } else {
+                btn.classList.add('wrong'); mod3_currentPoints = Math.ceil(mod3_currentPoints / 2); 
+                fb.innerText = `Nem jó. Próbáld újra! A lehetséges pontszám ${mod3_currentPoints}-re csökkent.`; fb.className = "feedback error"; 
+            }
+        }
+
+        function mod3_toggleHelp() {
+            const box = document.getElementById('mod3-hint-box');
+            if (box.style.display === 'block') { box.style.display = 'none'; document.getElementById('mod3-helpers').innerHTML = ""; return; }
+            if(mod3_currentLevel <= 3) {
+                box.innerHTML = "<strong>Súgó:</strong> Nézd meg a grafikonon megjelenő színes jelöléseket!";
+                let helpersHtml = ""; let pxU = centerX + mod3_tU*scale; let pxV = centerY - mod3_tV*scale;
+                if (mod3_qType === 'vertex' || mod3_qType === 'extremum') { helpersHtml += `<line x1="${pxU}" y1="${centerY}" x2="${pxU}" y2="${pxV}" stroke="#ef4444" stroke-dasharray="6" stroke-width="2"/><line x1="${centerX}" y1="${pxV}" x2="${pxU}" y2="${pxV}" stroke="#ef4444" stroke-dasharray="6" stroke-width="2"/><circle cx="${pxU}" cy="${pxV}" r="6" fill="#ef4444" />`; } 
+                else if (mod3_qType === 'range') { let endY = mod3_tA > 0 ? 0 : height; helpersHtml += `<line x1="${centerX}" y1="${pxV}" x2="${centerX}" y2="${endY}" stroke="#10b981" stroke-width="6" opacity="0.7"/><circle cx="${centerX}" cy="${pxV}" r="6" fill="#10b981" />`; } 
+                else if (mod3_qType === 'monotonicity') { helpersHtml += `<line x1="${pxU}" y1="0" x2="${pxU}" y2="${height}" stroke="#3b82f6" stroke-dasharray="4" stroke-width="2"/>`; } 
+                else if (mod3_qType === 'roots') { if(-mod3_tV/mod3_tA >= 0) { let d = Math.sqrt(-mod3_tV/mod3_tA); helpersHtml += `<circle cx="${centerX + (mod3_tU-d)*scale}" cy="${centerY}" r="7" fill="none" stroke="#ef4444" stroke-width="4" /><circle cx="${centerX + (mod3_tU+d)*scale}" cy="${centerY}" r="7" fill="none" stroke="#ef4444" stroke-width="4" />`; } }
+                document.getElementById('mod3-helpers').innerHTML = helpersHtml;
+            } else {
+                let txt = "";
+                if (mod3_qType === 'vertex') txt = `Látod a képletben a paramétereket? A csúcspont (u; v) alakú. Ebből u = <strong>${mod3_tU}</strong>, v = <strong>${mod3_tV}</strong>.`;
+                else if (mod3_qType === 'extremum') txt = `Mivel az 'a' szorzó (<strong>${mod3_tA}</strong>) ${mod3_tA>0?'pozitív, a parabola felfelé nyílik, így MINIMUMA van':'negatív, a parabola lefelé nyílik, így MAXIMUMA van'}. Az értéke (a csúcspont y koordinátája) mindig 'v', azaz: <strong>${mod3_tV}</strong>.`;
+                else if (mod3_qType === 'range') txt = `A csúcspont y koordinátája (v) = <strong>${mod3_tV}</strong>. Mivel 'a' ${mod3_tA>0?'pozitív, innen a végtelenbe tart':'negatív, lentről eddig a pontig tart'}.`;
+                else if (mod3_qType === 'monotonicity') txt = `A fordulópont mindig az 'u' (<strong>${mod3_tU}</strong>) x koordinátánál van. Mivel a parabola ${mod3_tA>0?'felfelé':'lefelé'} nyílik, ettől a ponttól kezdve szigorúan monoton ${mod3_tA>0?'növekvő':'csökkenő'}.`;
+                else if (mod3_qType === 'roots') {
+                    let calc = -mod3_tV/mod3_tA;
+                    txt = `Zérushely: hol lesz az f(x) = 0? Egyenletként megoldva azt látjuk, hogy a gyök alatt a (-v/a) kifejezés lesz. Mivel -(${mod3_tV}) / ${mod3_tA} = <strong>${formatRoot(calc)}</strong>, ${calc < 0 ? 'ez negatív, tehát NINCS zérushely.' : 'ennek a gyöke megadja a távolságot a szimmetriatengelytől! (Tipp: ' + formatRoot(Math.sqrt(calc)) + ' egység)'}`;
+                }
+                box.innerHTML = "<strong>Okos Súgó:</strong> " + txt;
+            }
+            box.style.display = 'block'; renderMath();
+        }
+
+
+        // ================= 4. MODUL (ÖSSZEFOGLALÓ TESZT) =================
+        let mod4_initialized = false, mod4_questions = [], mod4_currentQIndex = 0;
+        let mod4_m1_uA = 1, mod4_m1_uU = 0, mod4_m1_uV = 0, mod4_isDraggingV = false, mod4_isDraggingC = false;
+        let mod4_selectedQuizAnswerText = "", mod4_selectedQuizAnswerCorrect = false;
+
+        function mod4_init() { drawGrid('mod4-grid', 'mod4-axes'); mod4_setupDrag(); mod4_initialized = true; }
+
+        function mod4_startTest() {
+            document.getElementById('mod4-setup-screen').style.display = 'none'; document.getElementById('mod4-result-screen').style.display = 'none';
+            document.getElementById('mod4-quiz-screen').style.display = 'block'; document.getElementById('mod4-right-panel').style.display = 'flex'; 
+            mod4_questions = []; mod4_currentQIndex = 0;
+
+            mod4_questions.push( createQ(1, Math.floor(Math.random()*3)+1) ); mod4_questions.push( createQ(1, Math.floor(Math.random()*3)+1) ); mod4_questions.push( createQ(1, 4) );
+            mod4_questions.push( createQ(2, Math.floor(Math.random()*3)+1) ); mod4_questions.push( createQ(2, 4) );
+            mod4_questions.push( createQ(3, Math.floor(Math.random()*4)+1) ); mod4_questions.push( createQ(3, Math.floor(Math.random()*4)+1) ); mod4_questions.push( createQ(3, Math.floor(Math.random()*4)+1) );
+
+            mod4_renderQuestion();
+        }
+
+        function createQ(type, level) {
+            let p = (type === 1 || type === 2) ? generateRandomParams(level) : generateFreeParams();
+            let q = { type: type, level: level, a: p.a, u: p.u, v: p.v, isCorrect: false, userAnsHtml: "", targetAnsHtml: "" };
+            if(type === 3) {
+                q.qType = mod3_qTypes[Math.floor(Math.random() * mod3_qTypes.length)];
+                q.options = getMod3Answers(q.qType, p.a, p.u, p.v, 3); // 4 opciós
+            }
+            return q;
+        }
+
+        function mod4_renderQuestion() {
+            let q = mod4_questions[mod4_currentQIndex]; document.getElementById('mod4-progress').innerText = `Feladat: ${mod4_currentQIndex + 1} / 8`;
+            const taskTypeEl = document.getElementById('mod4-task-type'), questionEl = document.getElementById('mod4-question-text'), eqContainer = document.getElementById('mod4-equation-container'), interactArea = document.getElementById('mod4-interaction-area'), btnNext = document.getElementById('mod4-next-btn');
+            eqContainer.style.display = 'none'; document.getElementById('mod4-legend').style.display = 'none'; btnNext.innerText = mod4_currentQIndex === 7 ? "Teszt Befejezése és Értékelés" : "Tovább a következő feladatra";
+            mod4_selectedQuizAnswerText = ""; mod4_selectedQuizAnswerCorrect = false;
+
+            const svg = document.getElementById('mod4-graph'); svg.style.cursor = 'default';
+            const vertex = document.getElementById('mod4-vertex'), control = document.getElementById('mod4-control'), line = document.getElementById('mod4-line');
+            vertex.style.display = 'none'; control.style.display = 'none'; line.style.display = 'none'; vertex.classList.remove('handle'); control.classList.remove('handle');
+
+            if (q.type === 1) {
+                taskTypeEl.innerText = "1. Típus: Grafikon ábrázolása"; questionEl.innerText = "Állítsd be a pontokat úgy, hogy az alábbi képletet mutassák!";
+                eqContainer.innerHTML = formatEquationLatex(q.a, q.u, q.v, q.level); eqContainer.style.display = 'flex';
+                interactArea.innerHTML = ""; document.getElementById('mod4-legend').style.display = 'block';
+                mod4_m1_uA = 1; mod4_m1_uU = 0; mod4_m1_uV = 0;
+                vertex.style.display = 'block'; control.style.display = 'block'; line.style.display = 'block'; vertex.classList.add('handle'); control.classList.add('handle');
+                mod4_updateGraph(1);
+            } 
+            else if (q.type === 2) {
+                taskTypeEl.innerText = "2. Típus: Hozzárendelési szabály"; questionEl.innerText = "Mi a grafikonhoz tartozó függvény képlete?";
+                mod4_updateGraph(2, q.a, q.u, q.v);
+                let html = "";
+                if (q.level === 1) html = `<div class="math-input-row"><span>\\( f(x) = x^2 \\)</span><button id="m4-sign-v" class="sign-toggle" onclick="toggleSignText(this)">+</button><input type="number" id="m4-v" class="math-input" min="0" step="1"></div>`;
+                else if (q.level === 2) html = `<div class="math-input-row"><span>\\( f(x) = (x \\)</span><button id="m4-sign-u" class="sign-toggle" onclick="toggleSignText(this)">+</button><input type="number" id="m4-u" class="math-input" min="0" step="1"><span>\\( )^2 \\)</span></div>`;
+                else if (q.level === 3) html = `<div class="math-input-row"><span>\\( f(x) = \\)</span><input type="number" id="m4-a" class="math-input" step="0.5"><span>\\( x^2 \\)</span></div>`;
+                else if (q.level === 4) html = `<div class="math-input-row"><span>\\( f(x) = \\)</span><input type="number" id="m4-a" class="math-input" step="0.5"><span>\\( \\cdot (x \\)</span><button id="m4-sign-u" class="sign-toggle" onclick="toggleSignText(this)">-</button><input type="number" id="m4-u" class="math-input" min="0" step="1"><span>\\( )^2 \\)</span><button id="m4-sign-v" class="sign-toggle" onclick="toggleSignText(this)">+</button><input type="number" id="m4-v" class="math-input" min="0" step="1"></div>`;
+                interactArea.innerHTML = html;
+            }
+            else if (q.type === 3) {
+                taskTypeEl.innerText = "3. Típus: Függvényjellemzés"; questionEl.innerText = mod3_qTitles[q.qType];
+                if(Math.random() > 0.5) { mod4_updateGraph(2, q.a, q.u, q.v); } else { document.getElementById('mod4-path').setAttribute('d', ""); eqContainer.innerHTML = formatEquationLatex(q.a, q.u, q.v, q.level); eqContainer.style.display = 'flex'; }
+                let optHtml = `<div class="options-grid">`; q.options.forEach((opt) => { optHtml += `<button class="option-btn" onclick="mod4_selectQuizAnswer(this, ${opt.correct}, '${opt.text.replace(/\\/g, '\\\\')}')">${opt.text}</button>`; }); optHtml += `</div>`; interactArea.innerHTML = optHtml;
+            }
+            renderMath();
+        }
+
+        function mod4_updateGraph(mode, tA, tU, tV) {
+            let a = mode === 1 ? mod4_m1_uA : tA; let u = mode === 1 ? mod4_m1_uU : tU; let v = mode === 1 ? mod4_m1_uV : tV;
+            let d = ""; for (let i = 0; i <= width; i++) { let mX = (i - centerX) / scale, mY = a * Math.pow(mX - u, 2) + v, pY = centerY - mY * scale; if (i === 0) d += `M ${i} ${pY}`; else d += ` L ${i} ${pY}`; } 
+            document.getElementById('mod4-path').setAttribute('d', d); 
+            if (mode === 1 || mode === 2) { 
+                const vX = centerX + u * scale, vY = centerY - v * scale, cX = centerX + (u + 1) * scale, cY = centerY - (v + a) * scale; 
+                document.getElementById('mod4-vertex').setAttribute('cx', vX); document.getElementById('mod4-vertex').setAttribute('cy', vY); 
+                document.getElementById('mod4-control').setAttribute('cx', cX); document.getElementById('mod4-control').setAttribute('cy', cY); 
+                let line = document.getElementById('mod4-line'); line.setAttribute('x1', vX); line.setAttribute('y1', vY); line.setAttribute('x2', cX); line.setAttribute('y2', cY); 
+                if(mode === 2) { document.getElementById('mod4-vertex').style.display = 'block'; document.getElementById('mod4-control').style.display = 'block'; }
+            }
+        }
+
+        function mod4_setupDrag() { 
+            const svg = document.getElementById('mod4-graph'), v = document.getElementById('mod4-vertex'), c = document.getElementById('mod4-control'); 
+            v.addEventListener('mousedown', () => mod4_isDraggingV = true); c.addEventListener('mousedown', () => mod4_isDraggingC = true); 
+            v.addEventListener('touchstart', (e) => { mod4_isDraggingV = true; e.preventDefault(); }); c.addEventListener('touchstart', (e) => { mod4_isDraggingC = true; e.preventDefault(); }); 
+            window.addEventListener('mouseup', () => { mod4_isDraggingV = false; mod4_isDraggingC = false; }); window.addEventListener('touchend', () => { mod4_isDraggingV = false; mod4_isDraggingC = false; }); 
+            window.addEventListener('mousemove', (e) => mod4_drag(e, svg)); window.addEventListener('touchmove', (e) => mod4_drag(e, svg), { passive: false }); 
+        }
+
+        function mod4_drag(e, svg) { 
+            if (!mod4_isDraggingV && !mod4_isDraggingC) return; if(mod4_questions[mod4_currentQIndex].type !== 1) return; 
+            if(e.cancelable) e.preventDefault(); const rect = svg.getBoundingClientRect(); 
+            let cX = e.clientX || (e.touches && e.touches[0].clientX), cY = e.clientY || (e.touches && e.touches[0].clientY); 
+            let mX = (cX - rect.left) * (width / rect.width), mY = (cY - rect.top) * (height / rect.height); 
+            let mathX = (mX - centerX) / scale, mathY = -(mY - centerY) / scale; 
+            if (mod4_isDraggingV) { mod4_m1_uU = Math.max(-10, Math.min(10, Math.round(mathX))); mod4_m1_uV = Math.max(-10, Math.min(10, Math.round(mathY))); } 
+            else if (mod4_isDraggingC) { let rawA = mathY - mod4_m1_uV; mod4_m1_uA = allowedA.reduce((prev, curr) => (Math.abs(curr - rawA) < Math.abs(prev - rawA) ? curr : prev)); } 
+            mod4_updateGraph(1); 
+        }
+
+        function mod4_selectQuizAnswer(btn, isCorrect, textStr) {
+            document.querySelectorAll('#mod4-interaction-area .option-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected'); mod4_selectedQuizAnswerCorrect = isCorrect; mod4_selectedQuizAnswerText = textStr;
+        }
+
+        function mod4_submitAnswer() {
+            let q = mod4_questions[mod4_currentQIndex]; let isCorrect = false;
+
+            if (q.type === 1) {
+                isCorrect = (mod4_m1_uA === q.a && mod4_m1_uU === q.u && mod4_m1_uV === q.v);
+                q.targetAnsHtml = formatEquationLatex(q.a, q.u, q.v, 4);
+                q.userAnsHtml = formatEquationLatex(mod4_m1_uA, mod4_m1_uU, mod4_m1_uV, 4);
+            } 
+            else if (q.type === 2) {
+                let uA=1, uU=0, uV=0;
+                try {
+                    if (q.level === 1) { uV = parseFloat(document.getElementById('m4-v').value) * (document.getElementById('m4-sign-v').innerText === '+' ? 1 : -1); isCorrect = (uV === q.v); q.userAnsHtml = formatEquationLatex(1, 0, uV, 1); }
+                    else if (q.level === 2) { uU = -parseFloat(document.getElementById('m4-u').value) * (document.getElementById('m4-sign-u').innerText === '+' ? 1 : -1); isCorrect = (uU === q.u); q.userAnsHtml = formatEquationLatex(1, uU, 0, 2); }
+                    else if (q.level === 3) { uA = parseFloat(document.getElementById('m4-a').value); isCorrect = (uA === q.a); q.userAnsHtml = formatEquationLatex(uA, 0, 0, 3); }
+                    else if (q.level === 4) { uA = parseFloat(document.getElementById('m4-a').value); uU = -parseFloat(document.getElementById('m4-u').value) * (document.getElementById('m4-sign-u').innerText === '+' ? 1 : -1); uV = parseFloat(document.getElementById('m4-v').value) * (document.getElementById('m4-sign-v').innerText === '+' ? 1 : -1); isCorrect = (uA === q.a && uU === q.u && uV === q.v); q.userAnsHtml = formatEquationLatex(uA, uU, uV, 4); }
+                } catch(e) { isCorrect = false; q.userAnsHtml = "<i>Üres vagy hibás formátum</i>"; }
+                q.targetAnsHtml = formatEquationLatex(q.a, q.u, q.v, 4);
+            } 
+            else if (q.type === 3) {
+                if(mod4_selectedQuizAnswerText === "") { alert("Kérlek válassz egy opciót!"); return; }
+                isCorrect = mod4_selectedQuizAnswerCorrect;
+                q.userAnsHtml = mod4_selectedQuizAnswerText;
+                q.targetAnsHtml = q.options.find(o => o.correct).text;
+            }
+
+            q.isCorrect = isCorrect; mod4_currentQIndex++;
+            if (mod4_currentQIndex < 8) mod4_renderQuestion(); else mod4_finishTest();
+        }
+
+        function mod4_finishTest() {
+            document.getElementById('mod4-quiz-screen').style.display = 'none'; document.getElementById('mod4-right-panel').style.display = 'none'; document.getElementById('mod4-result-screen').style.display = 'flex';
+            let c1 = 0, c2 = 0, c3 = 0, corrHtml = "";
+            mod4_questions.forEach((q, idx) => {
+                if(q.isCorrect) { if(q.type === 1) c1++; else if(q.type === 2) c2++; else c3++; }
+                let typeName = q.type === 1 ? "Grafikon ábrázolása" : (q.type === 2 ? "Képlet felírása" : "Függvényjellemzés");
+                corrHtml += `<div class="corr-item ${q.isCorrect ? 'corr-success' : 'corr-fail'}"><div class="corr-title">${idx+1}. Feladat (${typeName})</div><div class="corr-ans user">Te válaszod: ${q.userAnsHtml}</div>${!q.isCorrect ? `<div class="corr-ans target">Helyes megoldás: ${q.targetAnsHtml}</div>` : ''}</div>`;
+            });
+            document.getElementById('mod4-correction-list').innerHTML = corrHtml;
+            let totalCorrect = c1 + c2 + c3, p1 = Math.round((c1 / 3) * 100), p2 = Math.round((c2 / 2) * 100), p3 = Math.round((c3 / 3) * 100), percent = Math.round((totalCorrect / 8) * 100);
+            updateGlobalScore(totalCorrect * 30); document.getElementById('mod4-points-text').innerText = `Helyes válaszok: ${totalCorrect}/8  (+${totalCorrect * 30} pont)`;
+            const percEl = document.getElementById('mod4-final-percentage'); percEl.innerText = `${percent}%`; percEl.style.color = percent >= 80 ? 'var(--btn-check)' : (percent >= 50 ? 'var(--btn-help)' : 'var(--btn-danger)');
+            document.getElementById('mod4-skill-1-txt').innerText = `${p1}%`; document.getElementById('mod4-skill-2-txt').innerText = `${p2}%`; document.getElementById('mod4-skill-3-txt').innerText = `${p3}%`;
+            setTimeout(() => { document.getElementById('mod4-skill-1-bar').style.width = `${p1}%`; document.getElementById('mod4-skill-2-bar').style.width = `${p2}%`; document.getElementById('mod4-skill-3-bar').style.width = `${p3}%`; }, 100);
+            
+            let planText = "";
+            if (percent === 100) planText = "Lélegzetelállító teljesítmény! Semmilyen hiányosságod nincs, tökéletesen mestere vagy a másodfokú függvényeknek. Mehetsz a Játékra kikapcsolódni!";
+            else {
+                let minP = Math.min(p1, p2, p3); planText = "Szép munka, de van még hova fejlődni! A teszt alapján a leggyengébb pontod a(z) <strong>";
+                if(minP === p1) planText += "grafikon ábrázolása</strong>. Javasoljuk, hogy térj vissza az 1. Modulhoz, és gyakorold a pontok tologatását a képlet alapján!";
+                else if(minP === p2) planText += "hozzárendelési szabály felírása</strong>. Érdemes lenne a 2. Modulban újra gyakorolni a képlet paramétereinek (előjelek, meredekség) leolvasását a grafikonról!";
+                else planText += "függvényjellemzés</strong>. A 3. Modulban érdemes lenne újra átnézni a Súgókat, hogy stabilabban felismerd a szélsőértéket, zérushelyet és monotonitást!";
+            }
+            document.getElementById('mod4-dev-plan').innerHTML = planText; renderMath(); 
+        }
+
+        function mod4_resetTest() {
+            document.getElementById('mod4-result-screen').style.display = 'none'; document.getElementById('mod4-setup-screen').style.display = 'block';
+            document.getElementById('mod4-skill-1-bar').style.width = '0%'; document.getElementById('mod4-skill-2-bar').style.width = '0%'; document.getElementById('mod4-skill-3-bar').style.width = '0%';
+        }
+
+
+        // ================= 5. MODUL (LUFILÖVŐ JÁTÉK) =================
+        let mod5_initialized = false, mod5_balloons = [], mod5_isAnimating = false, mod5_gameScore = 0;
+
+        function mod5_init() { 
+            drawGrid('mod5-grid', 'mod5-axes'); 
+            mod5_spawnBalloons(); 
+            mod5_initialized = true; 
+        }
+
+        function mod5_spawnBalloons() {
+            mod5_balloons = [];
+            let numBalloons = Math.floor(Math.random() * 3) + 1; // 1, 2 vagy 3 lufi
+            
+            // Rejtett célparabola generálása, hogy biztosan lehessen egy lövéssel mindet eltalálni
+            const freeA = [-3, -2, -1, -0.5, 0.5, 1, 2, 3];
+            let pA = freeA[Math.floor(Math.random()*freeA.length)];
+            let pU = Math.floor(Math.random()*15)-7;
+            let pV = Math.floor(Math.random()*15)-7;
+
+            let usedX = [];
+            for(let i=0; i<numBalloons; i++) {
+                let bx;
+                do { bx = Math.floor(Math.random() * 15) - 7; } while(usedX.includes(bx));
+                usedX.push(bx);
+                let by = pA * Math.pow(bx - pU, 2) + pV;
+                // Ha véletlenül kilógna a képernyőről, manuálisan beteszünk egy könnyű pontot
+                if(by < -12 || by > 12) { by = Math.floor(Math.random() * 10) - 5; }
+                mod5_balloons.push({ x: bx, y: by, popped: false });
+            }
+
+            // Lufik kirajzolása
+            let bGroup = document.getElementById('mod5-balloons'); bGroup.innerHTML = "";
+            mod5_balloons.forEach((b, idx) => {
+                let px = centerX + b.x * scale, py = centerY - b.y * scale;
+                bGroup.innerHTML += `
+                    <g id="balloon-${idx}" class="balloon" transform="translate(${px}, ${py})">
+                        <line x1="0" y1="0" x2="0" y2="15" stroke="#94a3b8" stroke-width="1.5"/>
+                        <circle cx="0" cy="-6" r="10" fill="#ec4899" stroke="#be185d" stroke-width="2"/>
+                        <polygon points="-3,4 3,4 0,-6" fill="#ec4899" />
+                    </g>
+                `;
+            });
+
+            document.getElementById('mod5-feedback-box').style.display = "none";
+            document.getElementById('mod5-fire-btn').disabled = false;
+            
+            // Vonal törlése és paraméterek visszaállítása
+            document.getElementById('m5-slide-a').value = 1;
+            document.getElementById('m5-slide-u').value = 0;
+            document.getElementById('m5-slide-v').value = 0;
+            mod5_updateParabola();
+        }
+
+        // Élő célzás frissítése a csúszkák alapján
+        function mod5_updateParabola() {
+            let a = parseFloat(document.getElementById('m5-slide-a').value);
+            let u = parseFloat(document.getElementById('m5-slide-u').value);
+            let v = parseFloat(document.getElementById('m5-slide-v').value);
+            
+            if(a === 0) { a = 0.5; document.getElementById('m5-slide-a').value = 0.5; }
+
+            document.getElementById('m5-val-a').innerText = a;
+            document.getElementById('m5-val-u').innerText = u;
+            document.getElementById('m5-val-v').innerText = v;
+
+            let d = ""; 
+            for (let i = 0; i <= width; i++) { 
+                let mX = (i - centerX) / scale;
+                let mY = a * Math.pow(mX - u, 2) + v;
+                let pY = centerY - mY * scale; 
+                if (i === 0) d += `M ${i} ${pY}`; else d += ` L ${i} ${pY}`; 
+            } 
+            document.getElementById('mod5-path').setAttribute('d', d);
+            document.getElementById('mod5-equation-container').innerHTML = formatEquationLatex(a, u, v, 4);
+            renderMath();
+        }
+
+        function mod5_fire() {
+            if(mod5_isAnimating) return;
+            
+            let a = parseFloat(document.getElementById('m5-slide-a').value);
+            let u = parseFloat(document.getElementById('m5-slide-u').value);
+            let v = parseFloat(document.getElementById('m5-slide-v').value);
+
+            document.getElementById('mod5-fire-btn').disabled = true;
+            const particle = document.getElementById('mod5-laser');
+            particle.setAttribute('opacity', '1');
+
+            let currentX = -13; 
+            mod5_isAnimating = true;
+            let hitAny = false;
+
+            function animate() {
+                currentX += 0.4;
+                let mathY = a * Math.pow(currentX - u, 2) + v;
+                let pX = centerX + currentX * scale;
+                let pY = centerY - mathY * scale;
+
+                particle.setAttribute('cx', pX);
+                particle.setAttribute('cy', pY);
+
+                // Ütközésvizsgálat (Pitagoraszi távolság)
+                mod5_balloons.forEach((b, idx) => {
+                    if(!b.popped) {
+                        let dist = Math.hypot(currentX - b.x, mathY - b.y);
+                        if(dist < 0.6) { 
+                            b.popped = true;
+                            mod5_gameScore += 100;
+                            document.getElementById('game-score').innerText = mod5_gameScore;
+                            updateGlobalScore(10);
+                            
+                            let targetBalloon = document.getElementById(`balloon-${idx}`);
+                            if(targetBalloon) targetBalloon.classList.add('popped');
+                        }
+                    }
+                });
+
+                if(currentX < 13) {
+                    requestAnimationFrame(animate);
+                } else {
+                    particle.setAttribute('opacity', '0');
+                    document.getElementById('mod5-fire-btn').disabled = false;
+                    mod5_isAnimating = false;
+                    
+                    let allPopped = mod5_balloons.every(b => b.popped);
+                    const fb = document.getElementById('mod5-feedback-box'); 
+                    fb.style.display = "block";
+                    
+                    if(allPopped && mod5_balloons.length > 0) {
+                        fb.innerText = "Sikeres találat! Generálj új lufikat a következő körhöz! 🎈💥"; 
+                        fb.className = "feedback success";
+                    } else {
+                        fb.innerText = "Lövés vége. Hangolj újra, és lőjj még egyszer!"; 
+                        fb.className = "feedback error";
+                    }
+                }
+            }
+            animate();
+        }
+
+        window.onload = function() { switchTab(1); }; 
+    </script>
+</body>
+</html>
